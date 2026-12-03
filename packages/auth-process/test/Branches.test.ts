@@ -31,8 +31,8 @@ afterEach(async () => {
 })
 
 test('request parsing handles absent URL and empty code', () => {
-  expect(getCodeFromRequest({ url: undefined } as any)).toBeUndefined()
-  expect(getCodeFromRequest({ url: '/callback?code=' } as any)).toBeUndefined()
+  expect(getCodeFromRequest({})).toBeUndefined()
+  expect(getCodeFromRequest({ url: '/callback?code=' })).toBeUndefined()
 })
 
 test('state reports membership and removes stored entries', () => {
@@ -55,7 +55,8 @@ test('getOrCreateCodePromise reuses a pending promise', () => {
 test('dispose removes a serverless state and reports close errors', async () => {
   await dispose('serverless-dispose')
   const id = 'failed-close'
-  set(id, { ...createState(), server: { close: (callback: (error: Error) => void) => callback(new Error('close failed')) } as any })
+  const server = { close: (callback: (error: Error) => void): void => callback(new Error('close failed')) }
+  set(id, { ...createState(), server: server as unknown as Server })
   await expect(dispose(id)).rejects.toThrow('close failed')
   remove(id)
 })
@@ -79,25 +80,21 @@ test('getCode reports missing server and returns queued code', async () => {
 
 test('handleRequest does not respond after its state is removed', () => {
   const response = { end: jest.fn(), writeHead: jest.fn() }
-  handleRequest('removed-state', { url: '/callback?code=x' } as any, response as any)
+  handleRequest('removed-state', { url: '/callback?code=x' }, response as unknown as Parameters<typeof handleRequest>[2])
   expect(response.writeHead).not.toHaveBeenCalled()
   expect(response.end).not.toHaveBeenCalled()
 })
 
 test('listen rejects server errors and invalid addresses and removes listeners', async () => {
-  const failed = new EventEmitter() as any
-  failed.listen = jest.fn()
-  failed.address = jest.fn()
-  const failedPromise = listen(failed as Server)
+  const failed = Object.assign(new EventEmitter(), { address: jest.fn(), listen: jest.fn() })
+  const failedPromise = listen(failed as unknown as Server)
   const failure = new Error('listen failed')
   failed.emit('error', failure)
   await expect(failedPromise).rejects.toBe(failure)
   expect(failed.listenerCount('listening')).toBe(0)
 
-  const invalidAddress = new EventEmitter() as any
-  invalidAddress.listen = jest.fn()
-  invalidAddress.address = jest.fn(() => null)
-  const invalidPromise = listen(invalidAddress as Server)
+  const invalidAddress = Object.assign(new EventEmitter(), { address: jest.fn(() => null), listen: jest.fn() })
+  const invalidPromise = listen(invalidAddress as unknown as Server)
   invalidAddress.emit('listening')
   await expect(invalidPromise).rejects.toMatchObject({ code: 'AUTH_PROCESS_FAILED_TO_DETERMINE_OAUTH_SERVER_PORT' })
   expect(invalidAddress.listenerCount('error')).toBe(0)

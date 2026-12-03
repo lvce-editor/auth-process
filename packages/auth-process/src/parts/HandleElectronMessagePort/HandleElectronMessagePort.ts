@@ -3,8 +3,15 @@ import { set, SharedProcess } from '@lvce-editor/rpc-registry'
 import * as Assert from '../Assert/Assert.ts'
 import { createAuthClient } from '../AuthClient/AuthClient.ts'
 
-export const handleElectronMessagePort = async (messagePort: any, rpcId?: number, connectionId?: string): Promise<void> => {
-  Assert.object(messagePort)
+interface AuthMessagePort {
+  readonly close: () => void
+  readonly off: (event: 'close', listener: () => void) => void
+  readonly on: (event: 'close', listener: () => void) => void
+}
+
+export const handleElectronMessagePort = async (port: unknown, rpcId?: number, connectionId?: string): Promise<void> => {
+  Assert.object(port)
+  const messagePort = port as AuthMessagePort
   // The first transferred port is the parent shared-process channel, not an auth client.
   // Keep global lifecycle/transfer commands available on that channel.
   if (rpcId && !connectionId) {

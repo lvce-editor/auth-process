@@ -1,8 +1,13 @@
 import { expect, test } from '@jest/globals'
 import { createAuthClient } from '../src/parts/AuthClient/AuthClient.ts'
 
-const create = (client: ReturnType<typeof createAuthClient>, id = 'same-id'): Promise<number> =>
-  client.execute('OAuthServer.create', id, 'success', 'failure')
+const create = async (client: ReturnType<typeof createAuthClient>): Promise<number> => {
+  const port = await client.execute('OAuthServer.create', 'same-id', 'success', 'failure')
+  if (typeof port !== 'number') {
+    throw new TypeError('Expected an OAuth server port')
+  }
+  return port
+}
 
 test('disconnect closes only this client’s servers and rejects its pending callback', async () => {
   const first = createAuthClient()

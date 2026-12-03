@@ -1,8 +1,13 @@
 import { beforeEach, test, expect, jest } from '@jest/globals'
 import { EventEmitter } from 'node:events'
 
-const create = jest.fn<(...args: any[]) => Promise<any>>()
-const invoke = jest.fn<(...args: any[]) => Promise<void>>()
+interface MockRpc {
+  readonly dispose?: () => Promise<void>
+  readonly ipc: Readonly<Record<string, unknown>>
+}
+
+const create = jest.fn<(...args: unknown[]) => Promise<MockRpc>>()
+const invoke = jest.fn<(...args: unknown[]) => Promise<void>>()
 const set = jest.fn()
 jest.unstable_mockModule('@lvce-editor/rpc', () => ({ ElectronMessagePortRpcClient: { create } }))
 jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({ set, SharedProcess: { invoke } }))
@@ -54,7 +59,7 @@ test('initialization failure closes the port and releases its reservation', asyn
 })
 
 test('close during initialization disposes the arriving RPC without registering it', async () => {
-  const pending = Promise.withResolvers<any>()
+  const pending = Promise.withResolvers<MockRpc>()
   create.mockReturnValueOnce(pending.promise)
   const port = new Port()
   const handler = handleElectronMessagePort(port, 0)
