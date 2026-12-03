@@ -3,7 +3,11 @@ import { getCodeFromRequest } from '../GetCodeFromRequest/GetCodeFromRequest.ts'
 import { resolveCode } from '../ResolveCode/ResolveCode.ts'
 import { get, has } from '../State/State.ts'
 
-export const handleRequest = (id: string, request: IncomingMessage, response: ServerResponse): void => {
+export const handleRequest = (
+  id: string,
+  request: Readonly<Pick<IncomingMessage, 'url'>>,
+  response: Pick<ServerResponse, 'end' | 'writeHead'>,
+): void => {
   if (request.url === '/favicon.ico') {
     response.writeHead(404, {
       'Cache-Control': 'no-store',

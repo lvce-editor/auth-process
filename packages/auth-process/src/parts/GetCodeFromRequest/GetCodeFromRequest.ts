@@ -1,6 +1,6 @@
 import type { IncomingMessage } from 'node:http'
 
-export const getCodeFromRequest = (request: IncomingMessage): string | undefined => {
+export const getCodeFromRequest = (request: Readonly<Pick<IncomingMessage, 'url'>>): string | undefined => {
   if (!request.url) {
     return undefined
   }
