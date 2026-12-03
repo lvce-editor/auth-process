@@ -27,7 +27,7 @@
     "printWidth": 130
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^18.16.0",
+    "@lvce-editor/eslint-config": "^19.0.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
     "knip": "^6.44.0",
