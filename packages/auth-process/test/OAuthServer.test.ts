@@ -37,17 +37,6 @@ const getSettledPromiseState = async (promise: Promise<unknown>): Promise<'resol
   }
 }
 
-const getPromiseState = async (promise: Promise<unknown>): Promise<'pending' | 'resolved' | 'rejected'> => {
-  return Promise.race([
-    getSettledPromiseState(promise),
-    new Promise<'pending'>((resolve) => {
-      setTimeout(() => {
-        resolve('pending')
-      }, 0)
-    }),
-  ])
-}
-
 afterEach(async () => {
   while (disposableIds.length > 0) {
     const id = disposableIds.pop()
@@ -94,17 +83,22 @@ test('favicon request is ignored', async () => {
   const id = createTestId()
   const port = await OAuthServer.create(id, '<p>success</p>', '<p>error</p>')
   const codePromise = OAuthServer.getCode(id)
+  let promiseState: 'pending' | 'resolved' | 'rejected' = 'pending'
+  const observeCode = async (): Promise<void> => {
+    promiseState = await getSettledPromiseState(codePromise)
+  }
+  const observed = observeCode()
 
   const response = await requestWithStatus(port, '/favicon.ico')
-  const promiseState = await getPromiseState(codePromise)
+  expect(promiseState).toBe('pending')
   const html = await request(port, '/callback?code=abc123')
   const code = await codePromise
+  await observed
 
   expect(response).toEqual({
     status: 404,
     text: '',
   })
-  expect(promiseState).toBe('pending')
   expect(html).toBe('<p>success</p>')
   expect(code).toBe('abc123')
 })
