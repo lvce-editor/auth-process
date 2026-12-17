@@ -1,7 +1,7 @@
 import type { OAuthServerState } from '../OAuthServerState/OAuthServerState.ts'
 import { OAuthServerNotFoundError } from '../OAuthServerNotFoundError/OAuthServerNotFoundError.ts'
 
-const states: Record<string, OAuthServerState> = Object.create(null)
+const states: Record<string, OAuthServerState | undefined> = Object.create(null)
 
 export const get = (id: string): OAuthServerState => {
   const state = states[id]

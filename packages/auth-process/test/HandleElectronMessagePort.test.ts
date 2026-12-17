@@ -25,7 +25,7 @@ beforeEach(() => {
 })
 
 test('rejects invalid ports', async () => {
-  await expect(handleElectronMessagePort(null, 0)).rejects.toThrow()
+  await expect(handleElectronMessagePort(null, 0)).rejects.toThrow('expected value to be of type object')
 })
 
 test('close notifies exactly once and removes its listener', async () => {

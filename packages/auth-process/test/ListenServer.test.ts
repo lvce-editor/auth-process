@@ -4,10 +4,7 @@ import { EventEmitter } from 'node:events'
 import { FailedToDetermineOAuthServerPortError } from '../src/parts/FailedToDetermineOAuthServerPortError/FailedToDetermineOAuthServerPortError.ts'
 import { listen } from '../src/parts/ListenServer/ListenServer.ts'
 
-const createServer = (
-  address: ReturnType<Server['address']>,
-  listenImplementation: Server['listen'] = () => ({}) as Server,
-): Server => {
+const createServer = (address: ReturnType<Server['address']>, listenImplementation: Server['listen'] = () => ({}) as Server): Server => {
   return Object.assign(new EventEmitter(), {
     address: jest.fn(() => address),
     listen: jest.fn(listenImplementation),

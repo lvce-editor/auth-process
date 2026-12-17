@@ -43,6 +43,7 @@ export const handleElectronMessagePort = async (port: unknown, rpcId?: number, c
     // RPC supports connection-local dispatch; the global command map belongs to the parent.
     const { ipc } = rpc as Rpc & { readonly ipc: { execute: typeof client.execute } }
     ipc.execute = client.execute
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- handleClose can set closed while create() is awaited
     if (closed) {
       await rpc.dispose()
     } else if (rpcId) {
