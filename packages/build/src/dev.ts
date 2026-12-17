@@ -9,7 +9,11 @@ const main = async () => {
   })
   execa(
     'node',
-    ['node_modules/@lvce-editor/server/bin/server.js', '--test-path=packages/e2e', `--auth-process=${join(root, 'packages/auth-process/dist/index.js')}`],
+    [
+      'node_modules/@lvce-editor/server/bin/server.js',
+      '--test-path=packages/e2e',
+      `--auth-process=${join(root, 'packages/auth-process/dist/index.js')}`,
+    ],
     {
       cwd: root,
       stdio: 'inherit',
