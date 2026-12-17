@@ -19,16 +19,11 @@ export const handleRequest = (
     return
   }
   const state = get(id)
-  let html = ''
-  if (state) {
-    const code = getCodeFromRequest(request)
-    if (code) {
-      resolveCode(id, state, code)
-      html = state.successHtml
-    } else {
-      html = state.errorHtml
-    }
+  const code = getCodeFromRequest(request)
+  if (code) {
+    resolveCode(id, state, code)
   }
+  const html = code ? state.successHtml : state.errorHtml
   response.writeHead(200, {
     'Cache-Control': 'no-store',
     'Content-Type': 'text/html; charset=utf-8',

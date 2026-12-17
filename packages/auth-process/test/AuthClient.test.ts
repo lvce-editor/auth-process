@@ -17,7 +17,7 @@ test('disconnect closes only this client’s servers and rejects its pending cal
   const callback = first.execute('OAuthServer.getCode', 'same-id')
   await Promise.all([expect(callback).rejects.toThrow('oauth server disposed'), first.dispose()])
   await first.dispose()
-  await expect(fetch(`http://localhost:${firstPort}/callback?code=old`)).rejects.toThrow()
+  await expect(fetch(`http://localhost:${firstPort}/callback?code=old`)).rejects.toThrow('fetch failed')
   const response = await fetch(`http://localhost:${secondPort}/callback?code=working`)
   expect(response.status).toBe(200)
   expect(await second.execute('OAuthServer.getCode', 'same-id')).toBe('working')
@@ -30,7 +30,7 @@ test('disconnect during creation waits for the listener and closes it', async ()
   const disposal = client.dispose()
   const port = await pending
   await disposal
-  await expect(fetch(`http://localhost:${port}/callback?code=old`)).rejects.toThrow()
+  await expect(fetch(`http://localhost:${port}/callback?code=old`)).rejects.toThrow('fetch failed')
   await expect(create(client)).rejects.toThrow('Auth connection is closed')
 })
 
