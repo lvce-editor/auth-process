@@ -44,7 +44,7 @@ test('resolveCode replaces stored state object when queueing code', () => {
   resolveCode('test-state', state, 'queued-code')
   const nextState = get('test-state')
 
-  expect(state.codeQueue).toEqual([])
+  expect(state.codeQueue).toStrictEqual([])
   expect(nextState).not.toBe(state)
-  expect(nextState.codeQueue).toEqual(['queued-code'])
+  expect(nextState.codeQueue).toStrictEqual(['queued-code'])
 })
