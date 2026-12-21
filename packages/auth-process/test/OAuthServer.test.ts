@@ -95,7 +95,7 @@ test('favicon request is ignored', async () => {
   const code = await codePromise
   await observed
 
-  expect(response).toEqual({
+  expect(response).toStrictEqual({
     status: 404,
     text: '',
   })

@@ -27,7 +27,7 @@
     "singleQuote": true
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.4.0",
+    "@lvce-editor/eslint-config": "^20.0.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
     "knip": "^6.44.0",
